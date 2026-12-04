@@ -1,10 +1,11 @@
-const CACHE_NAME = 'axionlab-hud-shell-v6';
+const CACHE_NAME = 'axionlab-hud-shell-v7';
 
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './crypto.js',
   './db.js',
   './md-parser.js',
   './onedrive.js',

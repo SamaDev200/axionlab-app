@@ -1,3 +1,4 @@
+import { generateStrongPassphrase, isValidPassphrase } from './crypto.js';
 import {
   getActiveHierarchyCounts,
   getAllData,
@@ -40,7 +41,7 @@ const state = {
   selectedDistrictId: null,
   selectedPostId: null,
   data: { districts: [], posts: [], devices: [] },
-  meta: { clientId: '', lastSyncedAt: null, pendingChanges: 0, authState: null },
+  meta: { clientId: '', syncPassphrase: '', lastSyncedAt: null, pendingChanges: 0, authState: null },
   isSyncing: false
 };
 
@@ -1186,6 +1187,25 @@ function openSettingsModal() {
     value: state.meta.clientId || ''
   });
 
+  const passphraseInput = el('input', {
+    type: 'password',
+    className: 'form-input is-mono',
+    placeholder: 'Kamida 8 belgili maxfiy shifrlash kaliti...',
+    autocomplete: 'off',
+    value: state.meta.syncPassphrase || ''
+  });
+
+  const btnTogglePass = el('button', {
+    type: 'button',
+    className: 'btn btn-ghost btn-sm',
+    text: "KO'RISH",
+    onClick: () => {
+      const hidden = passphraseInput.type === 'password';
+      passphraseInput.type = hidden ? 'text' : 'password';
+      btnTogglePass.textContent = hidden ? 'YASHIRISH' : "KO'RISH";
+    }
+  });
+
   const isConnected = Boolean(state.meta.authState && state.meta.authState.accessToken);
   const lastSyncStr = state.meta.lastSyncedAt
     ? new Date(state.meta.lastSyncedAt).toLocaleString('uz-UZ')
@@ -1266,7 +1286,7 @@ function openSettingsModal() {
     el(
       'section',
       { className: 'settings-card' },
-      el('h3', { className: 'settings-card-title', text: 'ONEDRIVE SYNC (VARIANT B // APPFOLDER JSON)' }),
+      el('h3', { className: 'settings-card-title', text: 'ONEDRIVE SYNC (AES-256-GCM SHIFRLANGAN)' }),
       iosStandaloneNotice,
       el(
         'div',
@@ -1344,9 +1364,61 @@ function openSettingsModal() {
               }
             })
       ),
+      el(
+        'div',
+        { className: 'form-field' },
+        el('label', { className: 'form-label', text: 'Shifrlash kaliti (AES-256-GCM)' }),
+        el(
+          'div',
+          { className: 'inline-copy-row' },
+          passphraseInput,
+          btnTogglePass,
+          el('button', {
+            type: 'button',
+            className: 'btn btn-copy btn-sm',
+            text: 'COPY',
+            onClick: () => copyText(passphraseInput.value, 'Shifrlash kaliti')
+          })
+        ),
+        el(
+          'div',
+          { className: 'command-actions' },
+          el('button', {
+            type: 'button',
+            className: 'btn btn-primary btn-sm',
+            text: 'KALITNI SAQLASH',
+            onClick: async () => {
+              const pass = passphraseInput.value.trim();
+              if (!isValidPassphrase(pass)) {
+                showToast("Shifrlash kaliti kamida 8 ta belgidan iborat bo'lishi kerak", 'error');
+                return;
+              }
+              await setMeta('syncPassphrase', pass);
+              state.meta.syncPassphrase = pass;
+              showToast('Shifrlash kaliti saqlandi');
+            }
+          }),
+          el('button', {
+            type: 'button',
+            className: 'btn btn-ghost btn-sm',
+            text: 'YANGI KALIT YARATISH',
+            onClick: () => {
+              const generated = generateStrongPassphrase();
+              passphraseInput.value = generated;
+              passphraseInput.type = 'text';
+              btnTogglePass.textContent = 'YASHIRISH';
+              showToast('Yangi kuchli kalit yaratildi — saqlab qo‘ying!', 'warn');
+            }
+          })
+        ),
+        el('p', {
+          className: 'form-help',
+          text: "Ma'lumotlar OneDrive'ga yuborilishidan oldin shu kalit bilan AES-256-GCM shifrlanadi. Kalit GitHub va OneDrive'ga chiqmaydi — Ubuntu va iPhone'da bir xil kalitni kiriting va zaxirada saqlang."
+        })
+      ),
       el('p', {
         className: 'form-help',
-        text: `Ulanish holati: ${isConnected ? 'ULANGAN (AppFolder ruxsati faol)' : 'Ulanmagan'}`
+        text: `Ulanish holati: ${isConnected ? 'ULANGAN (AppFolder ruxsati faol)' : 'Ulanmagan'} | Shifrlash: ${isValidPassphrase(state.meta.syncPassphrase) ? 'FAOL (AES-256-GCM)' : 'KALIT KIRITILMAGAN'}`
       })
     ),
 
@@ -1398,17 +1470,30 @@ async function handleUpdateSync() {
     return;
   }
 
+  const passphrase = (state.meta.syncPassphrase || '').trim();
+  if (!isValidPassphrase(passphrase)) {
+    showToast('Avval Sozlamalarda shifrlash kalitini kiriting', 'warn');
+    openSettingsModal();
+    return;
+  }
+
   state.isSyncing = true;
   updateHeaderStatus();
 
   try {
-    const result = await syncWithOneDrive(clientId);
+    const result = await syncWithOneDrive(clientId, passphrase);
     await reloadState();
-    showToast(
-      result.hadConcurrentLocalEdits
-        ? `[ SYNC COMPLETE ✓ ] Yangi tahrirlar saqlandi (${result.activeCounts.districts} tuman, ${result.activeCounts.posts} post)`
-        : `[ SYNC COMPLETE ✓ ] ${result.activeCounts.districts} tuman, ${result.activeCounts.posts} post`
-    );
+    if (result.migratedFromPlaintext) {
+      showToast(
+        `[ ENCRYPTED & SYNCED ✓ ] Eski fayl shifrlandi (${result.activeCounts.districts} tuman, ${result.activeCounts.posts} post)`
+      );
+    } else {
+      showToast(
+        result.hadConcurrentLocalEdits
+          ? `[ SYNC COMPLETE ✓ ] Yangi tahrirlar saqlandi (${result.activeCounts.districts} tuman, ${result.activeCounts.posts} post)`
+          : `[ SYNC COMPLETE ✓ ] ${result.activeCounts.districts} tuman, ${result.activeCounts.posts} post`
+      );
+    }
   } catch (err) {
     if (err instanceof AuthRequiredError) {
       showToast('OneDrive hisobiga kirish ochilmoqda...', 'warn');

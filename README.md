@@ -6,7 +6,7 @@ Ubuntu kompyuter va iPhone telefonda **100% offline** ishlaydigan harbiy/taktik 
 - **3-darajali papka tuzilmasi:** `Tumanlar` → `Harbiy postlar` (joylashuv + 1-klik koordinata `COPY`) → `Qurilmalar` (raqamsiz va yashil/qizil statussiz toza ro'yxat).
 - **Har bir qurilma qatorida:** Qurilma nomi, IP addresi (`COPY` tugmasi + IP ga bosib nusxalash), inline **Muammo / Izoh** maydoni (darhol offline saqlanadi) va to'liq **`EDIT`** tugmasi (nom, IP, muammo maydonini tahrirlash / o'chirish).
 - **Yangi post qo'shishda 8 ta qurilma komplekti** va `[ STANDART 8 TA NOMNI TO'LDIRISH ]` yordamchi tugmasi.
-- **`UPDATE` tugmasi (OneDrive Sync — Variant B):** Internet mavjud bo'lganda **Microsoft OneDrive `AppFolder`** (`Apps/<Ilova nomi>/tactical-field-data.json`) ichiga shifrlashsiz oddiy JSON ko'rinishida LWW (Last-Write-Wins) birlashtirish orqali sinxronlaydi.
+- **`UPDATE` tugmasi (OneDrive Sync — AES-256-GCM Shifrlangan):** Internet mavjud bo'lganda barcha ma'lumotlar brauzerning o'zida **`AES-256-GCM` (`PBKDF2-SHA256`)** bilan shifrlanib, **Microsoft OneDrive `AppFolder`** (`Apps/<Ilova nomi>/tactical-field-data.json`) ichiga LWW (Last-Write-Wins) birlashtirish orqali sinxronlanadi. Shifrlash kaliti GitHub'ga ham, OneDrive'ga ham yuborilmaydi.
 - **Bir martalik `.md` import:** Sozlamalar (`⚙`) ichida mavjud Markdown ro'yxatingizni bir marta bazaga yuklash imkoniyati.
 
 ---

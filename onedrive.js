@@ -1,4 +1,10 @@
 import {
+  decryptPayload,
+  encryptPayload,
+  isEncryptedEnvelope,
+  isValidPassphrase
+} from './crypto.js';
+import {
   commitSyncMerge,
   getActiveHierarchyCounts,
   getAllData,
@@ -261,7 +267,7 @@ export async function disconnectOneDrive() {
   await setMeta('authState', null);
 }
 
-async function fetchRemoteDataset(accessToken) {
+async function fetchRemoteDataset(accessToken, passphrase) {
   const metaResp = await fetch(GRAPH_APPROOT_ITEM, {
     method: 'GET',
     headers: {
@@ -271,7 +277,7 @@ async function fetchRemoteDataset(accessToken) {
   });
 
   if (metaResp.status === 404) {
-    return { exists: false, eTag: null, dataset: null };
+    return { exists: false, eTag: null, dataset: null, wasLegacyPlaintext: false };
   }
   if (metaResp.status === 401) {
     throw new AuthRequiredError('Token yaroqsiz.');
@@ -311,7 +317,7 @@ async function fetchRemoteDataset(accessToken) {
 
   const rawText = await contentResp.text();
   if (!rawText.trim()) {
-    return { exists: true, eTag, dataset: null };
+    return { exists: true, eTag, dataset: null, wasLegacyPlaintext: false };
   }
 
   let parsed;
@@ -321,14 +327,24 @@ async function fetchRemoteDataset(accessToken) {
     throw new Error("OneDrive'dagi tactical-field-data.json fayli buzilgan (noto'g'ri JSON).");
   }
 
+  let wasLegacyPlaintext = false;
+  let plainPayload = parsed;
+  if (isEncryptedEnvelope(parsed)) {
+    plainPayload = await decryptPayload(parsed, passphrase);
+  } else {
+    wasLegacyPlaintext = true;
+  }
+
   return {
     exists: true,
     eTag,
-    dataset: validateRemotePayload(parsed)
+    dataset: validateRemotePayload(plainPayload),
+    wasLegacyPlaintext
   };
 }
 
-async function uploadDataset(accessToken, dataset, { exists = true, eTag = null } = {}) {
+async function uploadDataset(accessToken, dataset, passphrase, { exists = true, eTag = null } = {}) {
+  const encryptedBody = await encryptPayload(dataset, passphrase);
   const headers = {
     Authorization: `Bearer ${accessToken}`,
     'Content-Type': 'application/json'
@@ -342,45 +358,52 @@ async function uploadDataset(accessToken, dataset, { exists = true, eTag = null 
   const putResp = await fetch(GRAPH_APPROOT_CONTENT, {
     method: 'PUT',
     headers,
-    body: JSON.stringify(dataset)
+    body: JSON.stringify(encryptedBody)
   });
 
   return putResp;
 }
 
-export async function syncWithOneDrive(clientId) {
+export async function syncWithOneDrive(clientId, passphrase) {
+  const cleanPass = typeof passphrase === 'string' ? passphrase.trim() : '';
+  if (!isValidPassphrase(cleanPass)) {
+    throw new Error("Avval Sozlamalarda shifrlash kalitini (kamida 8 belgi) kiriting.");
+  }
+
   let token = await getValidAccessToken(clientId, false);
 
   const fetchWithAuthRetry = async () => {
     try {
-      return await fetchRemoteDataset(token);
+      return await fetchRemoteDataset(token, cleanPass);
     } catch (err) {
       if (err instanceof AuthRequiredError) {
         token = await getValidAccessToken(clientId, true);
-        return await fetchRemoteDataset(token);
+        return await fetchRemoteDataset(token, cleanPass);
       }
       throw err;
     }
   };
 
   let remote = await fetchWithAuthRetry();
+  let migratedFromPlaintext = remote.wasLegacyPlaintext;
 
   const syncStartRev = await getMeta('localRev', 0);
   const local = await getAllData();
   let merged = mergeDatasets(local, remote.dataset);
 
-  let putResp = await uploadDataset(token, merged, remote);
+  let putResp = await uploadDataset(token, merged, cleanPass, remote);
 
   for (let attempt = 0; attempt < 3; attempt += 1) {
     if (putResp.status === 401) {
       token = await getValidAccessToken(clientId, true);
-      putResp = await uploadDataset(token, merged, remote);
+      putResp = await uploadDataset(token, merged, cleanPass, remote);
       continue;
     }
     if (putResp.status === 412) {
       remote = await fetchWithAuthRetry();
+      migratedFromPlaintext = migratedFromPlaintext || remote.wasLegacyPlaintext;
       merged = mergeDatasets(merged, remote.dataset);
-      putResp = await uploadDataset(token, merged, remote);
+      putResp = await uploadDataset(token, merged, cleanPass, remote);
       continue;
     }
     break;
@@ -399,6 +422,7 @@ export async function syncWithOneDrive(clientId) {
   return {
     merged: finalDataset,
     hadConcurrentLocalEdits,
+    migratedFromPlaintext,
     activeCounts: getActiveHierarchyCounts(finalDataset)
   };
 }

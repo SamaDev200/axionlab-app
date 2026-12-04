@@ -343,6 +343,7 @@ export async function getAppMeta() {
       typeof map.clientId === 'string' && map.clientId.trim()
         ? map.clientId.trim()
         : DEFAULT_AZURE_CLIENT_ID,
+    syncPassphrase: typeof map.syncPassphrase === 'string' ? map.syncPassphrase : '',
     lastSyncedAt: typeof map.lastSyncedAt === 'number' ? map.lastSyncedAt : null,
     pendingChanges: typeof map.pendingChanges === 'number' ? map.pendingChanges : 0,
     localRev: typeof map.localRev === 'number' ? map.localRev : 0,
