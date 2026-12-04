@@ -1,6 +1,7 @@
 const DB_NAME = 'tactical_field_command_db';
 const DB_VERSION = 1;
 const MAX_RECORDS_PER_TYPE = 50000;
+export const DEFAULT_AZURE_CLIENT_ID = '9a9abc53-de0f-4906-b8ec-cdb166467af6';
 
 export function createId(prefix = 'id') {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -338,7 +339,10 @@ export async function getAppMeta() {
     map[item.key] = item.value;
   }
   return {
-    clientId: typeof map.clientId === 'string' ? map.clientId : '',
+    clientId:
+      typeof map.clientId === 'string' && map.clientId.trim()
+        ? map.clientId.trim()
+        : DEFAULT_AZURE_CLIENT_ID,
     lastSyncedAt: typeof map.lastSyncedAt === 'number' ? map.lastSyncedAt : null,
     pendingChanges: typeof map.pendingChanges === 'number' ? map.pendingChanges : 0,
     localRev: typeof map.localRev === 'number' ? map.localRev : 0,
