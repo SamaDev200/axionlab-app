@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.files.1drv.com https://*.livefilestore.com https://*.storage.live.com https://*.sharepoint.com https://*.svc.ms https://*.onedrive.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta name="theme-color" content="#0b120e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TFC HUD">
+  <title>TFC // Tactical Field Command</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="hud-grid-overlay" aria-hidden="true"></div>
+  <div class="hud-scanline" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="hud-header">
+      <div class="hud-header-left">
+        <button type="button" id="btn-home" class="brand-badge" title="Bosh sahifa (Tumanlar)">
+          <span class="brand-reticle" aria-hidden="true"></span>
+          <span class="brand-text">
+            <span class="brand-code">TFC // SYS-08</span>
+            <span class="brand-sub">FIELD COMMAND HUD</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="hud-header-right">
+        <div id="network-status" class="net-pill" role="status" aria-live="polite">
+          <span class="net-marker" aria-hidden="true"></span>
+          <span id="network-label">CHECKING</span>
+        </div>
+
+        <button type="button" id="btn-update" class="btn btn-update" title="OneDrive bilan sinxronlash">
+          <span class="btn-update-icon" aria-hidden="true">↻</span>
+          <span id="btn-update-label">UPDATE</span>
+          <span id="pending-badge" class="pending-badge hidden">0</span>
+        </button>
+
+        <button type="button" id="btn-settings" class="btn btn-icon" aria-label="Sozlamalar" title="Sozlamalar (OneDrive &amp; Import)">
+          ⚙
+        </button>
+      </div>
+    </header>
+
+    <section class="command-bar" aria-label="Navigatsiya va amallar">
+      <div class="command-bar-nav">
+        <button type="button" id="btn-back" class="btn btn-ghost hidden">
+          ◀ ORQAGA
+        </button>
+        <nav id="breadcrumbs" class="breadcrumbs" aria-label="Yo'l ko'rsatkichi"></nav>
+      </div>
+      <div id="command-actions" class="command-actions"></div>
+    </section>
+
+    <main id="main-view" class="main-view" tabindex="-1"></main>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div id="modal-dialog" class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-tag">CMD // INPUT</span>
+          <h2 id="modal-title" class="modal-title"></h2>
+        </div>
+        <button type="button" id="btn-modal-close" class="btn btn-icon btn-close" aria-label="Yopish">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
