@@ -10,8 +10,7 @@ import {
   setMeta,
   softDeleteDevice,
   softDeleteDistrict,
-  softDeletePost,
-  updateDeviceNote
+  softDeletePost
 } from './db.js';
 import { parseMarkdownInventory } from './md-parser.js';
 import {
@@ -717,6 +716,22 @@ function renderDevicesView() {
   };
 
   for (const dev of devices) {
+    const nameInput = el('input', {
+      type: 'text',
+      className: 'device-name-input',
+      placeholder: 'Qurilma nomi',
+      'aria-label': `${dev.name} nomi`,
+      value: dev.name || ''
+    });
+
+    const ipInput = el('input', {
+      type: 'text',
+      className: 'device-ip-input is-mono',
+      placeholder: 'IP addresi',
+      'aria-label': `${dev.name} IP addresi`,
+      value: dev.ip || ''
+    });
+
     const noteInput = el('textarea', {
       className: 'device-note-input',
       rows: '1',
@@ -726,11 +741,35 @@ function renderDevicesView() {
     });
     noteInputs.push(noteInput);
 
-    const commitNoteSave = async () => {
-      const nextVal = noteInput.value;
-      const saved = await updateDeviceNote(dev.id, nextVal);
+    const commitDeviceSave = async ({ restoreEmptyName = false } = {}) => {
+      const idx = state.data.devices.findIndex((d) => d.id === dev.id);
+      const current = idx !== -1 ? state.data.devices[idx] : dev;
+      if (!current || current.deletedAt !== null) return;
+
+      const rawName = nameInput.value.trim();
+      if (!rawName && !restoreEmptyName) {
+        return;
+      }
+      const nextName = (rawName || current.name || 'Qurilma').slice(0, 160);
+      if (!rawName && restoreEmptyName) {
+        nameInput.value = nextName;
+      }
+      const nextIp = ipInput.value.replace(/\r\n/g, '\n').trim().slice(0, 120);
+      const nextNote = noteInput.value.replace(/\r\n/g, '\n').trim().slice(0, 2000);
+
+      if (nextName === current.name && nextIp === current.ip && nextNote === current.note) {
+        return;
+      }
+
+      const saved = await saveDevice({
+        id: dev.id,
+        postId: post.id,
+        sortOrder: current.sortOrder,
+        name: nextName,
+        ip: nextIp,
+        note: nextNote
+      });
       if (saved) {
-        const idx = state.data.devices.findIndex((d) => d.id === dev.id);
         if (idx !== -1) {
           state.data.devices[idx] = saved;
         }
@@ -739,28 +778,39 @@ function renderDevicesView() {
       }
     };
 
-    noteInput.addEventListener('input', () => {
-      autoResizeNote(noteInput);
+    const scheduleDeviceSave = () => {
       if (pendingNoteTimers.has(dev.id)) {
         window.clearTimeout(pendingNoteTimers.get(dev.id));
       }
-      pendingNoteFlushers.set(dev.id, commitNoteSave);
+      pendingNoteFlushers.set(dev.id, () => commitDeviceSave({ restoreEmptyName: true }));
       const timer = window.setTimeout(async () => {
         pendingNoteTimers.delete(dev.id);
         pendingNoteFlushers.delete(dev.id);
-        await commitNoteSave();
+        await commitDeviceSave({ restoreEmptyName: false });
       }, 350);
       pendingNoteTimers.set(dev.id, timer);
-    });
+    };
 
-    noteInput.addEventListener('blur', async () => {
+    const flushFieldOnBlur = async () => {
       if (pendingNoteTimers.has(dev.id)) {
         window.clearTimeout(pendingNoteTimers.get(dev.id));
         pendingNoteTimers.delete(dev.id);
       }
       pendingNoteFlushers.delete(dev.id);
-      await commitNoteSave();
+      await commitDeviceSave({ restoreEmptyName: true });
+    };
+
+    nameInput.addEventListener('input', scheduleDeviceSave);
+    nameInput.addEventListener('blur', flushFieldOnBlur);
+
+    ipInput.addEventListener('input', scheduleDeviceSave);
+    ipInput.addEventListener('blur', flushFieldOnBlur);
+
+    noteInput.addEventListener('input', () => {
+      autoResizeNote(noteInput);
+      scheduleDeviceSave();
     });
+    noteInput.addEventListener('blur', flushFieldOnBlur);
 
     const row = el(
       'article',
@@ -769,44 +819,30 @@ function renderDevicesView() {
         'div',
         { className: 'device-name-col' },
         el('span', { className: 'device-field-tag', text: 'QURILMA NOMI' }),
-        el('div', { className: 'device-name-text', text: dev.name })
+        nameInput
       ),
       el(
         'div',
         { className: 'device-ip-col' },
-        el('button', {
-          type: 'button',
-          className: `ip-chip${dev.ip ? '' : ' is-empty'}`,
-          text: dev.ip || 'IP kiritilmagan',
-          title: 'IP manzilni nusxalash',
-          onClick: () => copyText(dev.ip, 'IP manzil')
-        }),
-        el('button', {
-          type: 'button',
-          className: 'btn btn-copy btn-sm',
-          text: 'COPY',
-          onClick: () => copyText(dev.ip, 'IP manzil')
-        })
+        el('span', { className: 'device-field-tag', text: 'IP ADDRESI' }),
+        el(
+          'div',
+          { className: 'device-ip-row' },
+          ipInput,
+          el('button', {
+            type: 'button',
+            className: 'btn btn-copy btn-sm',
+            text: 'COPY',
+            title: 'IP manzilni nusxalash',
+            onClick: () => copyText(ipInput.value, 'IP manzil')
+          })
+        )
       ),
       el(
         'div',
         { className: 'device-note-col' },
         el('span', { className: 'device-field-tag', text: 'MUAMMO / IZOH' }),
         noteInput
-      ),
-      el(
-        'div',
-        { className: 'device-actions-col' },
-        el('button', {
-          type: 'button',
-          className: 'btn btn-edit btn-sm',
-          text: 'EDIT',
-          onClick: async () => {
-            await flushPendingNotes();
-            const freshDev = state.data.devices.find((d) => d.id === dev.id) || dev;
-            openDeviceModal(post.id, freshDev);
-          }
-        })
       )
     );
 
