@@ -18,13 +18,15 @@ const GRAPH_APPROOT_CONTENT =
 const OAUTH_SCOPE = 'Files.ReadWrite.AppFolder offline_access';
 const PKCE_STORAGE_KEY = 'tfc_pkce_tx';
 const GUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const TRUSTED_DOWNLOAD_HOST_SUFFIXES = [
-  '.1drv.com',
-  '.livefilestore.com',
-  '.storage.live.com',
-  '.sharepoint.com',
-  '.svc.ms',
-  '.onedrive.com'
+const TRUSTED_DOWNLOAD_DOMAINS = [
+  'graph.microsoft.com',
+  '1drv.com',
+  'livefilestore.com',
+  'storage.live.com',
+  'sharepoint.com',
+  'svc.ms',
+  'onedrive.com',
+  'microsoftpersonalcontent.com'
 ];
 
 export function isTrustedDownloadUrl(rawUrl) {
@@ -33,8 +35,7 @@ export function isTrustedDownloadUrl(rawUrl) {
     const parsed = new URL(rawUrl);
     if (parsed.protocol !== 'https:') return false;
     const host = parsed.hostname.toLowerCase();
-    if (host === 'graph.microsoft.com') return true;
-    return TRUSTED_DOWNLOAD_HOST_SUFFIXES.some((suffix) => host.endsWith(suffix));
+    return TRUSTED_DOWNLOAD_DOMAINS.some((domain) => host === domain || host.endsWith(`.${domain}`));
   } catch {
     return false;
   }
@@ -289,7 +290,13 @@ async function fetchRemoteDataset(accessToken) {
     // Pre-authenticated URL must NOT receive Authorization header
     contentResp = await fetch(downloadUrl, { method: 'GET', cache: 'no-store' });
   } else if (typeof downloadUrl === 'string' && downloadUrl) {
-    throw new Error("OneDrive yuklash manzili ishonchsiz domen ko'rsatdi.");
+    let badHost = '';
+    try {
+      badHost = new URL(downloadUrl).hostname;
+    } catch {
+      badHost = 'invalid-url';
+    }
+    throw new Error(`OneDrive yuklash manzili ishonchsiz domen ko'rsatdi (${badHost}).`);
   } else {
     contentResp = await fetch(GRAPH_APPROOT_CONTENT, {
       method: 'GET',
