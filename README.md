@@ -1,4 +1,4 @@
-# AxionLab // Field Command
+# AxionLab App
 
 Ubuntu kompyuter va iPhone telefonda **100% offline** ishlaydigan harbiy/taktik HUD dizaynidagi **PWA** (Progressive Web App).
 
@@ -20,7 +20,7 @@ Ilova hech qanday backend serversiz, to'g'ridan-to'g'ri brauzerdan **OAuth 2.0 +
    - **Name:** `Tactical Field Command`
    - **Supported account types:** **`Accounts in any organizational directory (Any Microsoft Entra ID tenant - Multitenant) and personal Microsoft accounts (e.g. Skype, Xbox)`** ni tanlang *(bu shaxsiy `@outlook.com` / `@hotmail.com` / `@live.com` hisoblar ishlashi uchun muhim!)*.
    - **Redirect URI:** Platformadan **`Single-page application (SPA)`** ni tanlang va URL kiriting:
-     - GitHub Pages manzilingiz, masalan: `https://<username>.github.io/tactical-field-command/`
+     - GitHub Pages manzilingiz, masalan: `https://<username>.github.io/axionlab-app/`
      - Agar lokal kompyuterda ham sinamoqchi bo'lsangiz, keyin yana qo'shing: `http://localhost:8080/`
 3. **`Register`** bosing va ochilgan sahifadan **`Application (client) ID`** ni nusxalab oling (UUID ko'rinishida).
 4. Chap menyudan **`Authentication`** bo'limiga kiring va kerak bo'lsa ikkinchi Redirect URI (`http://localhost:8080/` yoki GitHub Pages URL) ni `Single-page application` ro'yxatiga qo'shib **`Save`** qiling. *(Ilova ichidagi `⚙` Sozlamalar oynasida aniq Redirect URI avtomatik ko'rsatiladi va `COPY` qilish mumkin).*
@@ -35,7 +35,7 @@ Ilova hech qanday backend serversiz, to'g'ridan-to'g'ri brauzerdan **OAuth 2.0 +
 
 > **Diqqat:** GitHub repozitoriyiga faqat ilova kodini (`index.html`, `styles.css`, `app.js`, `db.js`, `md-parser.js`, `onedrive.js`, `sw.js`, `manifest.webmanifest`, `icons/`) yuklang. **Postlar, IP manzillar va koordinatalar hech qachon GitHub'ga yuklanmaydi** — ular faqat qurilmangizdagi `IndexedDB` va shaxsiy OneDrive `AppFolder` ichida saqlanadi.
 
-1. GitHub'da yangi repozitoriy yarating (masalan, `tactical-field-command`).
+1. GitHub'da yangi repozitoriy yarating (masalan, `axionlab-app`).
 2. Shu papkadagi fayllarni (`tests/` dan tashqari yoki hammasi) push qiling.
 3. Repo → **Settings** → **Pages** → **Source: Deploy from a branch** → `main` / `/ (root)` ni tanlang.
 4. Tayyor bo'lgan HTTPS manzilni (`https://<username>.github.io/<repo>/`) Azure Portal'dagi SPA Redirect URI ga qo'shing.
