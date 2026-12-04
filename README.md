@@ -1,4 +1,4 @@
-# Tactical Field Command (TFC // HUD)
+# AxionLab // Field Command
 
 Ubuntu kompyuter va iPhone telefonda **100% offline** ishlaydigan harbiy/taktik HUD dizaynidagi **PWA** (Progressive Web App).
 

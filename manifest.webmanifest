@@ -1,6 +1,6 @@
 {
-  "name": "Tactical Field Command",
-  "short_name": "TFC HUD",
+  "name": "AxionLab",
+  "short_name": "AxionLab",
   "description": "Offline-first tactical HUD for managing military post device kits and OneDrive sync",
   "start_url": "./",
   "scope": "./",

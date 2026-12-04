@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tfc-hud-shell-v2';
+const CACHE_NAME = 'axionlab-hud-shell-v3';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -9,6 +9,7 @@ const APP_SHELL_ASSETS = [
   './md-parser.js',
   './onedrive.js',
   './manifest.webmanifest',
+  './icons/axionlab-logo.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png'

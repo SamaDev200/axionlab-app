@@ -126,58 +126,27 @@ body {
   text-align: left;
 }
 
-.brand-reticle {
-  width: 34px;
-  height: 34px;
-  border: 1.5px solid var(--accent-green);
-  border-radius: 50%;
-  position: relative;
-  flex-shrink: 0;
-  box-shadow: 0 0 12px rgba(52, 211, 153, 0.28);
-}
-
-.brand-reticle::before,
-.brand-reticle::after {
-  content: "";
-  position: absolute;
-  background: var(--accent-green);
-}
-
-.brand-reticle::before {
-  top: 50%;
-  left: 4px;
-  right: 4px;
-  height: 1.5px;
-  transform: translateY(-50%);
-}
-
-.brand-reticle::after {
-  left: 50%;
-  top: 4px;
-  bottom: 4px;
-  width: 1.5px;
-  transform: translateX(-50%);
+.brand-logo {
+  height: 28px;
+  width: auto;
+  max-width: 170px;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.22));
 }
 
 .brand-text {
   display: flex;
   flex-direction: column;
+  gap: 5px;
   line-height: 1.15;
-}
-
-.brand-code {
-  font-family: var(--font-mono);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--accent-green);
 }
 
 .brand-sub {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  color: var(--text-secondary);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: var(--accent-green);
 }
 
 .hud-header-right {
@@ -1062,6 +1031,11 @@ textarea:focus-visible {
 
   .device-actions-col {
     justify-content: flex-start;
+  }
+
+  .brand-logo {
+    height: 23px;
+    max-width: 140px;
   }
 
   .kit-row {
