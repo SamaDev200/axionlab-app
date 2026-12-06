@@ -1,4 +1,4 @@
-const CACHE_NAME = 'axionlab-hud-shell-v10';
+const CACHE_NAME = 'axionlab-hud-shell-v11';
 
 const APP_SHELL_ASSETS = [
   './',

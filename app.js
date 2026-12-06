@@ -1012,6 +1012,18 @@ function openPostModal(districtId, post) {
             el('button', {
               type: 'button',
               className: 'btn btn-ghost btn-sm',
+              text: "STANDART NOMLARNI TO'LDIRISH",
+              onClick: () => {
+                draftRows.forEach((r, idx) => {
+                  if (!r.rowName.value.trim()) {
+                    r.rowName.value = DEFAULT_KIT_DEVICES[idx] || `Qurilma-${idx + 1}`;
+                  }
+                });
+              }
+            }),
+            el('button', {
+              type: 'button',
+              className: 'btn btn-ghost btn-sm',
               text: '+ QATOR',
               onClick: () => addDraftRow()
             })
