@@ -24,15 +24,16 @@ import {
   syncWithOneDrive
 } from './onedrive.js';
 
-const STANDARD_EIGHT_DEVICES = [
-  'Kamera-1',
-  'Kamera-2',
-  'Kamera-3',
-  'Kamera-4',
-  'NVR / Server',
-  'Router / Modem',
-  'PoE Switch',
-  'UPS / Quvvat'
+const DEFAULT_KIT_DEVICES = [
+  'Kompyuter',
+  'Detector',
+  'Jammer',
+  'Spoofer',
+  'Panel-Shimol',
+  'Panel-Sharq',
+  'Panel-Janub',
+  "Panel-G'arb",
+  'Rele'
 ];
 
 const state = {
@@ -991,8 +992,8 @@ function openPostModal(districtId, post) {
   }
 
   if (!isEdit) {
-    for (let i = 0; i < 8; i += 1) {
-      addDraftRow({ name: '', ip: '', note: '' });
+    for (const defaultName of DEFAULT_KIT_DEVICES) {
+      addDraftRow({ name: defaultName, ip: '', note: '' });
     }
   }
 
@@ -1004,22 +1005,10 @@ function openPostModal(districtId, post) {
         el(
           'div',
           { className: 'kit-header' },
-          el('span', { className: 'form-label', text: '8 TA QURILMA KOMPLEKTI' }),
+          el('span', { className: 'form-label', text: '9 TA QURILMA KOMPLEKTI' }),
           el(
             'div',
             { className: 'command-actions' },
-            el('button', {
-              type: 'button',
-              className: 'btn btn-ghost btn-sm',
-              text: "STANDART 8 TA NOMNI TO'LDIRISH",
-              onClick: () => {
-                draftRows.forEach((r, idx) => {
-                  if (!r.rowName.value.trim()) {
-                    r.rowName.value = STANDARD_EIGHT_DEVICES[idx] || `Qurilma-${idx + 1}`;
-                  }
-                });
-              }
-            }),
             el('button', {
               type: 'button',
               className: 'btn btn-ghost btn-sm',
@@ -1096,7 +1085,7 @@ function openPostModal(districtId, post) {
     )
   );
 
-  openModal(isEdit ? 'POSTNI TAHRIRLASH' : 'YANGI POST (+ 8 QURILMA)', form);
+  openModal(isEdit ? 'POSTNI TAHRIRLASH' : 'YANGI POST (+ 9 QURILMA)', form);
 }
 
 function openDeviceModal(postId, device) {
