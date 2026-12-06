@@ -1587,12 +1587,24 @@ window.addEventListener('pagehide', () => {
 });
 
 async function registerServiceWorker() {
-  if ('serviceWorker' in navigator) {
-    try {
-      await navigator.serviceWorker.register('./sw.js', { scope: './' });
-    } catch {
-      // Service worker registration failed (e.g. non-secure context)
+  if (!('serviceWorker' in navigator)) return;
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloaded) return;
+    reloaded = true;
+    window.location.reload();
+  });
+  try {
+    const reg = await navigator.serviceWorker.register('./sw.js', {
+      scope: './',
+      updateViaCache: 'none'
+    });
+    if (navigator.onLine) {
+      reg.update().catch(() => {});
     }
+  } catch {
+    // Service worker registration failed (e.g. non-secure context)
   }
 }
 

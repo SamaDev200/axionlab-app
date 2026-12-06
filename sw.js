@@ -1,4 +1,4 @@
-const CACHE_NAME = 'axionlab-hud-shell-v9';
+const CACHE_NAME = 'axionlab-hud-shell-v10';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -20,7 +20,9 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL_ASSETS))
+      .then((cache) =>
+        cache.addAll(APP_SHELL_ASSETS.map((asset) => new Request(asset, { cache: 'reload' })))
+      )
       .then(() => self.skipWaiting())
   );
 });
@@ -100,7 +102,7 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     caches.match(request, { ignoreSearch: true }).then((cached) => {
-      const networkFetch = fetch(request)
+      const networkFetch = fetch(request, { cache: 'no-cache' })
         .then((response) => {
           if (response && response.ok && !url.pathname.includes('/tests/')) {
             const copy = response.clone();
